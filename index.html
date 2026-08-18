@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus — Analytics Dashboard</title>
+  <meta name="description" content="Nexus Analytics Dashboard — Real-time business intelligence, revenue tracking, and performance metrics." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="bi bi-hexagon-fill"></i>
+          <i class="bi bi-lightning-charge-fill logo-bolt"></i>
+        </div>
+        <span class="logo-text">Nexus</span>
+      </div>
+      <button class="sidebar-toggle d-lg-none" id="sidebarClose" aria-label="Close sidebar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="nav-section">
+        <span class="nav-section-title">Main</span>
+        <ul class="sidebar-nav">
+          <li class="nav-item active">
+            <a href="#" data-section="dashboard"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
+          </li>
+          <li class="nav-item">
+            <a href="#" data-section="analytics"><i class="bi bi-bar-chart-line-fill"></i><span>Analytics</span><span class="nav-badge">New</span></a>
+          </li>
+          <li class="nav-item">
+            <a href="#" data-section="transactions"><i class="bi bi-wallet2"></i><span>Transactions</span></a>
+          </li>
+          <li class="nav-item">
+            <a href="#" data-section="customers"><i class="bi bi-people-fill"></i><span>Customers</span><span class="nav-count">2.4k</span></a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-section-title">Commerce</span>
+        <ul class="sidebar-nav">
+          <li class="nav-item">
+            <a href="#" data-section="products"><i class="bi bi-box-seam-fill"></i><span>Products</span></a>
+          </li>
+          <li class="nav-item">
+            <a href="#" data-section="invoices"><i class="bi bi-receipt"></i><span>Invoices</span></a>
+          </li>
+          <li class="nav-item">
+            <a href="#" data-section="shipping"><i class="bi bi-truck"></i><span>Shipping</span></a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-section-title">Tools</span>
+        <ul class="sidebar-nav">
+          <li class="nav-item">
+            <a href="#" data-section="campaigns"><i class="bi bi-megaphone-fill"></i><span>Campaigns</span></a>
+          </li>
+          <li class="nav-item">
+            <a href="#" data-section="messages"><i class="bi bi-chat-dots-fill"></i><span>Messages</span><span class="nav-count pulse-dot">3</span></a>
+          </li>
+          <li class="nav-item">
+            <a href="#" data-section="settings"><i class="bi bi-gear-fill"></i><span>Settings</span></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ═══════════════════════ OVERLAY ═══════════════════════ -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ─── Top Navbar ─── -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="text" placeholder="Search anything…" />
+          <kbd>⌘K</kbd>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <button class="theme-toggle-switch" id="themeToggle" aria-label="Toggle theme" title="Toggle light/dark mode">
+          <i class="bi bi-sun-fill theme-icon-light"></i>
+          <span class="theme-toggle-knob"></span>
+          <i class="bi bi-moon-stars-fill theme-icon-dark"></i>
+        </button>
+        <!-- Notification Dropdown -->
+        <div class="notif-wrapper" id="notifWrapper">
+          <button class="topbar-icon-btn notification-btn" id="notifBtn" aria-label="Notifications">
+            <i class="bi bi-bell-fill"></i>
+            <span class="notif-badge" id="notifBadge">5</span>
+          </button>
+          <div class="notif-panel" id="notifPanel">
+            <div class="notif-panel-header">
+              <span class="notif-panel-title">Notifications</span>
+              <button class="notif-mark-all" id="notifMarkAll">Mark all read</button>
+            </div>
+            <div class="notif-list">
+              <div class="notif-item unread" data-notif="1">
+                <div class="notif-icon-wrap bg-success"><i class="bi bi-cart-check-fill"></i></div>
+                <div class="notif-body">
+                  <p class="notif-text"><strong>New order #ORD-8841</strong> received from Sarah Reynolds</p>
+                  <span class="notif-time">2 min ago</span>
+                </div>
+                <span class="notif-unread-dot"></span>
+              </div>
+              <div class="notif-item unread" data-notif="2">
+                <div class="notif-icon-wrap bg-warning"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                <div class="notif-body">
+                  <p class="notif-text"><strong>Low stock alert</strong> — Sony WH-1000XM5 (3 left)</p>
+                  <span class="notif-time">18 min ago</span>
+                </div>
+                <span class="notif-unread-dot"></span>
+              </div>
+              <div class="notif-item unread" data-notif="3">
+                <div class="notif-icon-wrap bg-info"><i class="bi bi-person-plus-fill"></i></div>
+                <div class="notif-body">
+                  <p class="notif-text"><strong>New customer</strong> — David Martinez joined the platform</p>
+                  <span class="notif-time">1 hr ago</span>
+                </div>
+                <span class="notif-unread-dot"></span>
+              </div>
+              <div class="notif-item unread" data-notif="4">
+                <div class="notif-icon-wrap bg-purple"><i class="bi bi-star-fill"></i></div>
+                <div class="notif-body">
+                  <p class="notif-text"><strong>5-star review</strong> — Elena rated iPad Air M2</p>
+                  <span class="notif-time">2 hrs ago</span>
+                </div>
+                <span class="notif-unread-dot"></span>
+              </div>
+              <div class="notif-item unread" data-notif="5">
+                <div class="notif-icon-wrap bg-danger"><i class="bi bi-arrow-return-left"></i></div>
+                <div class="notif-body">
+                  <p class="notif-text"><strong>Refund processed</strong> — $99.00 to James Whitfield</p>
+                  <span class="notif-time">3 hrs ago</span>
+                </div>
+                <span class="notif-unread-dot"></span>
+              </div>
+            </div>
+            <div class="notif-panel-footer">
+              <a href="#" class="notif-view-all">View all notifications <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+        </div>
+        <div class="user-dropdown-container">
+          <div class="user-profile" id="userProfileBtn">
+            <div class="avatar">
+              <span>AK</span>
+              <span class="status-dot online"></span>
+            </div>
+            <div class="user-info d-none d-md-block">
+              <span class="user-name">Alex Kingston</span>
+              <span class="user-role">Admin</span>
+            </div>
+            <i class="bi bi-chevron-down d-none d-md-inline"></i>
+          </div>
+          <!-- Profile Dropdown Panel -->
+          <div class="profile-dropdown-panel" id="profileDropdownPanel">
+            <div class="profile-dropdown-header">
+              <strong>Alex Kingston</strong>
+              <span>admin@nexus.io</span>
+            </div>
+            <ul class="profile-menu">
+              <li><a href="#" onclick="document.querySelector('[data-section=\'settings\']').click(); closeProfileDropdown();"><i class="bi bi-person"></i> My Profile</a></li>
+              <li><a href="#" onclick="document.querySelector('[data-section=\'settings\']').click(); closeProfileDropdown();"><i class="bi bi-gear"></i> Account Settings</a></li>
+              <li><a href="#" onclick="closeProfileDropdown();"><i class="bi bi-credit-card"></i> Billing</a></li>
+              <li class="divider"></li>
+              <li><a href="#" class="text-danger" onclick="closeProfileDropdown(); alert('Logging out... Goodbye!');"><i class="bi bi-box-arrow-right"></i> Log Out</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ─── SECTION: Dashboard ─── -->
+    <div class="page-section" id="section-dashboard">
+
+    <!-- ─── Page Header ─── -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Welcome back, Alex — here's what's happening today.</p>
+      </div>
+      <div class="header-actions">
+        <div class="date-range-picker">
+          <i class="bi bi-calendar3"></i>
+          <span>Aug 1 – Aug 5, 2026</span>
+          <i class="bi bi-chevron-down"></i>
+        </div>
+        <button class="btn-primary-custom"><i class="bi bi-download"></i> Export</button>
+      </div>
+    </div>
+
+    <!-- ─── Stats Cards ─── -->
+    <div class="stats-grid">
+      <div class="stat-card" data-aos="fade-up" style="--delay: 0">
+        <div class="stat-card-header">
+          <div class="stat-icon revenue"><i class="bi bi-currency-dollar"></i></div>
+          <span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 12.5%</span>
+        </div>
+        <div class="stat-value" data-count="84254">$0</div>
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-sparkline" id="sparkRevenue"></div>
+      </div>
+
+      <div class="stat-card" data-aos="fade-up" style="--delay: 1">
+        <div class="stat-card-header">
+          <div class="stat-icon orders"><i class="bi bi-bag-check-fill"></i></div>
+          <span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 8.2%</span>
+        </div>
+        <div class="stat-value" data-count="3842">0</div>
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-sparkline" id="sparkOrders"></div>
+      </div>
+
+      <div class="stat-card" data-aos="fade-up" style="--delay: 2">
+        <div class="stat-card-header">
+          <div class="stat-icon customers"><i class="bi bi-people-fill"></i></div>
+          <span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 5.1%</span>
+        </div>
+        <div class="stat-value" data-count="12648">0</div>
+        <div class="stat-label">Active Customers</div>
+        <div class="stat-sparkline" id="sparkCustomers"></div>
+      </div>
+
+      <div class="stat-card" data-aos="fade-up" style="--delay: 3">
+        <div class="stat-card-header">
+          <div class="stat-icon conversion"><i class="bi bi-bullseye"></i></div>
+          <span class="stat-trend down"><i class="bi bi-arrow-down-right"></i> 2.4%</span>
+        </div>
+        <div class="stat-value" data-count="4.8" data-suffix="%" data-decimal="true">0%</div>
+        <div class="stat-label">Conversion Rate</div>
+        <div class="stat-sparkline" id="sparkConversion"></div>
+      </div>
+    </div>
+
+    <!-- ─── Charts Row ─── -->
+    <div class="charts-row">
+      <div class="chart-card chart-large" data-aos="fade-up" style="--delay: 4">
+        <div class="chart-card-header">
+          <div>
+            <h3 class="chart-title">Revenue Overview</h3>
+            <p class="chart-subtitle">Monthly revenue performance & projections</p>
+          </div>
+          <div class="chart-actions">
+            <div class="chart-tabs">
+              <button class="chart-tab active" data-period="monthly">Monthly</button>
+              <button class="chart-tab" data-period="weekly">Weekly</button>
+              <button class="chart-tab" data-period="daily">Daily</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-body">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card chart-small" data-aos="fade-up" style="--delay: 5">
+        <div class="chart-card-header">
+          <div>
+            <h3 class="chart-title">Traffic Sources</h3>
+            <p class="chart-subtitle">Visitor acquisition channels</p>
+          </div>
+          <button class="chart-menu-btn"><i class="bi bi-three-dots-vertical"></i></button>
+        </div>
+        <div class="chart-body doughnut-wrap">
+          <canvas id="trafficChart"></canvas>
+          <div class="doughnut-center">
+            <span class="doughnut-value">48.2k</span>
+            <span class="doughnut-label">Total Visits</span>
+          </div>
+        </div>
+        <div class="traffic-legend" id="trafficLegend"></div>
+      </div>
+    </div>
+
+    <!-- ─── Second Row: Performance + Activity ─── -->
+    <div class="charts-row">
+      <div class="chart-card chart-medium" data-aos="fade-up" style="--delay: 6">
+        <div class="chart-card-header">
+          <div>
+            <h3 class="chart-title">Weekly Performance</h3>
+            <p class="chart-subtitle">Orders vs Target comparison</p>
+          </div>
+          <div class="performance-summary">
+            <div class="perf-item">
+              <span class="perf-dot actual"></span>
+              <span>Actual</span>
+            </div>
+            <div class="perf-item">
+              <span class="perf-dot target"></span>
+              <span>Target</span>
+            </div>
+          </div>
+        </div>
+        <div class="chart-body">
+          <canvas id="performanceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card chart-medium" data-aos="fade-up" style="--delay: 7">
+        <div class="chart-card-header">
+          <div>
+            <h3 class="chart-title">Sales by Region</h3>
+            <p class="chart-subtitle">Geographic revenue distribution</p>
+          </div>
+        </div>
+        <div class="chart-body">
+          <canvas id="regionChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Third Row: Table + Activity Feed ─── -->
+    <div class="bottom-row">
+      <div class="chart-card table-card" data-aos="fade-up" style="--delay: 8">
+        <div class="chart-card-header">
+          <div>
+            <h3 class="chart-title">Recent Transactions</h3>
+            <p class="chart-subtitle">Latest order activity</p>
+          </div>
+          <a href="#" class="view-all-link" data-section="transactions" id="viewAllTransactions">View All <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <!-- Search + Filter bar -->
+        <div class="table-controls">
+          <div class="table-search">
+            <i class="bi bi-search"></i>
+            <input type="text" id="dashTableSearch" placeholder="Search customer or product…" />
+          </div>
+          <select class="table-filter-select" id="dashTableFilter">
+            <option value="all">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="processing">Processing</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="dashTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-col="0">Customer <i class="bi bi-chevron-expand sort-icon"></i></th>
+                <th class="sortable" data-col="1">Product <i class="bi bi-chevron-expand sort-icon"></i></th>
+                <th class="sortable" data-col="2">Amount <i class="bi bi-chevron-expand sort-icon"></i></th>
+                <th>Status</th>
+                <th class="sortable" data-col="4">Date <i class="bi bi-chevron-expand sort-icon"></i></th>
+              </tr>
+            </thead>
+            <tbody id="dashTableBody">
+              <tr data-status="completed">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#6366f1">SR</div><div><span class="customer-name">Sarah Reynolds</span><span class="customer-email">sarah.r@mail.com</span></div></div></td>
+                <td>MacBook Pro 16"</td><td class="amount">$2,499.00</td>
+                <td><span class="status-badge completed">Completed</span></td><td class="date-cell">Aug 5, 2026</td>
+              </tr>
+              <tr data-status="processing">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#f59e0b">MC</div><div><span class="customer-name">Marcus Chen</span><span class="customer-email">m.chen@corp.io</span></div></div></td>
+                <td>Sony WH-1000XM5</td><td class="amount">$349.00</td>
+                <td><span class="status-badge processing">Processing</span></td><td class="date-cell">Aug 4, 2026</td>
+              </tr>
+              <tr data-status="completed">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#10b981">EP</div><div><span class="customer-name">Elena Popova</span><span class="customer-email">elena.p@studio.co</span></div></div></td>
+                <td>iPad Air M2</td><td class="amount">$799.00</td>
+                <td><span class="status-badge completed">Completed</span></td><td class="date-cell">Aug 4, 2026</td>
+              </tr>
+              <tr data-status="cancelled">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#ef4444">JW</div><div><span class="customer-name">James Whitfield</span><span class="customer-email">j.whitfield@biz.net</span></div></div></td>
+                <td>Logitech MX Master</td><td class="amount">$99.00</td>
+                <td><span class="status-badge cancelled">Cancelled</span></td><td class="date-cell">Aug 3, 2026</td>
+              </tr>
+              <tr data-status="completed">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#8b5cf6">AT</div><div><span class="customer-name">Ayumi Tanaka</span><span class="customer-email">ayumi@design.jp</span></div></div></td>
+                <td>Apple Watch Ultra 2</td><td class="amount">$799.00</td>
+                <td><span class="status-badge completed">Completed</span></td><td class="date-cell">Aug 3, 2026</td>
+              </tr>
+              <tr data-status="processing">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#06b6d4">DM</div><div><span class="customer-name">David Martinez</span><span class="customer-email">david.m@tech.co</span></div></div></td>
+                <td>Samsung Galaxy S24</td><td class="amount">$1,199.00</td>
+                <td><span class="status-badge processing">Processing</span></td><td class="date-cell">Aug 2, 2026</td>
+              </tr>
+              <tr data-status="completed">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#a855f7">LP</div><div><span class="customer-name">Liam Patel</span><span class="customer-email">l.patel@inbox.me</span></div></div></td>
+                <td>iPhone 16 Pro Max</td><td class="amount">$1,399.00</td>
+                <td><span class="status-badge completed">Completed</span></td><td class="date-cell">Aug 1, 2026</td>
+              </tr>
+              <tr data-status="cancelled">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#ef4444">NK</div><div><span class="customer-name">Nina Kim</span><span class="customer-email">nina.k@wave.co</span></div></div></td>
+                <td>Dell XPS 15</td><td class="amount">$1,799.00</td>
+                <td><span class="status-badge cancelled">Cancelled</span></td><td class="date-cell">Jul 31, 2026</td>
+              </tr>
+              <tr data-status="completed">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#10b981">GO</div><div><span class="customer-name">George Owens</span><span class="customer-email">g.owens@biz.net</span></div></div></td>
+                <td>AirPods Pro 3</td><td class="amount">$249.00</td>
+                <td><span class="status-badge completed">Completed</span></td><td class="date-cell">Jul 30, 2026</td>
+              </tr>
+              <tr data-status="processing">
+                <td><div class="customer-cell"><div class="customer-avatar" style="--bg:#f59e0b">RM</div><div><span class="customer-name">Rachel Moore</span><span class="customer-email">r.moore@corp.io</span></div></div></td>
+                <td>Surface Pro 11</td><td class="amount">$1,299.00</td>
+                <td><span class="status-badge processing">Processing</span></td><td class="date-cell">Jul 29, 2026</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="table-empty" id="dashTableEmpty" style="display:none">No matching records found.</div>
+        </div>
+        <!-- Pagination -->
+        <div class="table-pagination">
+          <span class="table-info" id="dashTableInfo">Showing 1–5 of 10 entries</span>
+          <div class="pagination-btns">
+            <button class="pag-btn" id="dashPagPrev" disabled><i class="bi bi-chevron-left"></i></button>
+            <span class="pag-pages" id="dashPagPages"></span>
+            <button class="pag-btn" id="dashPagNext"><i class="bi bi-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card activity-card" data-aos="fade-up" style="--delay: 9">
+        <div class="chart-card-header">
+          <div>
+            <h3 class="chart-title">Activity Feed</h3>
+            <p class="chart-subtitle">Recent system events</p>
+          </div>
+        </div>
+        <div class="activity-feed">
+          <div class="activity-item">
+            <div class="activity-icon bg-success"><i class="bi bi-cart-check-fill"></i></div>
+            <div class="activity-content">
+              <p><strong>New order received</strong> — MacBook Pro 16" by Sarah Reynolds</p>
+              <span class="activity-time">2 minutes ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon bg-info"><i class="bi bi-person-plus-fill"></i></div>
+            <div class="activity-content">
+              <p><strong>New customer registered</strong> — David Martinez joined the platform</p>
+              <span class="activity-time">15 minutes ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon bg-warning"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            <div class="activity-content">
+              <p><strong>Low stock alert</strong> — Sony WH-1000XM5 (3 units remaining)</p>
+              <span class="activity-time">1 hour ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon bg-purple"><i class="bi bi-star-fill"></i></div>
+            <div class="activity-content">
+              <p><strong>5-star review</strong> — Elena left a review for iPad Air M2</p>
+              <span class="activity-time">2 hours ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon bg-danger"><i class="bi bi-arrow-return-left"></i></div>
+            <div class="activity-content">
+              <p><strong>Refund processed</strong> — $99.00 returned to James Whitfield</p>
+              <span class="activity-time">3 hours ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon bg-success"><i class="bi bi-truck"></i></div>
+            <div class="activity-content">
+              <p><strong>Order shipped</strong> — #ORD-7829 dispatched via FedEx</p>
+              <span class="activity-time">5 hours ago</span>
+            </div>
+          </div>
+          <div class="activity-item">
+            <div class="activity-icon bg-info"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="activity-content">
+              <p><strong>Milestone reached</strong> — Monthly revenue exceeded $80,000 target</p>
+              <span class="activity-time">6 hours ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Top Products + Progress Row ─── -->
+    <div class="charts-row">
+      <div class="chart-card chart-medium" data-aos="fade-up" style="--delay: 10">
+        <div class="chart-card-header">
+          <div>
+            <h3 class="chart-title">Top Products</h3>
+            <p class="chart-subtitle">Best selling items this month</p>
+          </div>
+        </div>
+        <div class="top-products">
+          <div class="product-item">
+            <div class="product-rank">#1</div>
+            <div class="product-info">
+              <span class="product-name">MacBook Pro 16"</span>
+              <span class="product-sales">1,248 sold</span>
+            </div>
+            <div class="product-bar-wrap">
+              <div class="product-bar" style="--width: 92%; --color: #6366f1"></div>
+            </div>
+            <span class="product-revenue">$3.1M</span>
+          </div>
+          <div class="product-item">
+            <div class="product-rank">#2</div>
+            <div class="product-info">
+              <span class="product-name">iPhone 16 Pro</span>
+              <span class="product-sales">986 sold</span>
+            </div>
+            <div class="product-bar-wrap">
+              <div class="product-bar" style="--width: 78%; --color: #8b5cf6"></div>
+            </div>
+            <span class="product-revenue">$1.2M</span>
+          </div>
+          <div class="product-item">
+            <div class="product-rank">#3</div>
+            <div class="product-info">
+              <span class="product-name">iPad Air M2</span>
+              <span class="product-sales">724 sold</span>
+            </div>
+            <div class="product-bar-wrap">
+              <div class="product-bar" style="--width: 63%; --color: #06b6d4"></div>
+            </div>
+            <span class="product-revenue">$578K</span>
+          </div>
+          <div class="product-item">
+            <div class="product-rank">#4</div>
+            <div class="product-info">
+              <span class="product-name">AirPods Pro 3</span>
+              <span class="product-sales">612 sold</span>
+            </div>
+            <div class="product-bar-wrap">
+              <div class="product-bar" style="--width: 51%; --color: #f59e0b"></div>
+            </div>
+            <span class="product-revenue">$153K</span>
+          </div>
+          <div class="product-item">
+            <div class="product-rank">#5</div>
+            <div class="product-info">
+              <span class="product-name">Apple Watch Ultra</span>
+              <span class="product-sales">485 sold</span>
+            </div>
+            <div class="product-bar-wrap">
+              <div class="product-bar" style="--width: 42%; --color: #10b981"></div>
+            </div>
+            <span class="product-revenue">$387K</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card chart-medium" data-aos="fade-up" style="--delay: 11">
+        <div class="chart-card-header">
+          <div>
+            <h3 class="chart-title">Goal Progress</h3>
+            <p class="chart-subtitle">Monthly targets tracking</p>
+          </div>
+        </div>
+        <div class="goals-list">
+          <div class="goal-item">
+            <div class="goal-header">
+              <span class="goal-name">Revenue Target</span>
+              <span class="goal-percentage">84%</span>
+            </div>
+            <div class="goal-bar">
+              <div class="goal-fill" style="--width: 84%; --color: #6366f1" data-animate></div>
+            </div>
+            <div class="goal-detail">$84,254 / $100,000</div>
+          </div>
+          <div class="goal-item">
+            <div class="goal-header">
+              <span class="goal-name">New Customers</span>
+              <span class="goal-percentage">67%</span>
+            </div>
+            <div class="goal-bar">
+              <div class="goal-fill" style="--width: 67%; --color: #8b5cf6" data-animate></div>
+            </div>
+            <div class="goal-detail">670 / 1,000 users</div>
+          </div>
+          <div class="goal-item">
+            <div class="goal-header">
+              <span class="goal-name">Order Volume</span>
+              <span class="goal-percentage">96%</span>
+            </div>
+            <div class="goal-bar">
+              <div class="goal-fill" style="--width: 96%; --color: #10b981" data-animate></div>
+            </div>
+            <div class="goal-detail">3,842 / 4,000 orders</div>
+          </div>
+          <div class="goal-item">
+            <div class="goal-header">
+              <span class="goal-name">Customer Satisfaction</span>
+              <span class="goal-percentage">91%</span>
+            </div>
+            <div class="goal-bar">
+              <div class="goal-fill" style="--width: 91%; --color: #06b6d4" data-animate></div>
+            </div>
+            <div class="goal-detail">4.55 / 5.0 rating</div>
+          </div>
+          <div class="goal-item">
+            <div class="goal-header">
+              <span class="goal-name">Email Signups</span>
+              <span class="goal-percentage">73%</span>
+            </div>
+            <div class="goal-bar">
+              <div class="goal-fill" style="--width: 73%; --color: #f59e0b" data-animate></div>
+            </div>
+            <div class="goal-detail">3,650 / 5,000 signups</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── Map Row ─── -->
+    <div class="charts-row" style="--delay:12">
+      <div class="chart-card" style="flex:1" data-aos="fade-up">
+        <div class="chart-card-header">
+          <div>
+            <h3 class="chart-title">Sales by Location</h3>
+            <p class="chart-subtitle">Global revenue distribution — click markers for details</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span class="status-badge completed" style="font-size:0.75rem">Live</span>
+          </div>
+        </div>
+        <div id="salesMap" style="height:340px;border-radius:12px;overflow:hidden;margin-top:4px;"></div>
+      </div>
+    </div>
+
+    </div><!-- end #section-dashboard -->
+
+    <!-- ─── SECTION: Analytics ─── -->
+    <div class="page-section" id="section-analytics" style="display:none">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Analytics</h1>
+          <p class="page-subtitle">In-depth traffic and engagement metrics.</p>
+        </div>
+        <div class="header-actions">
+          <div class="date-range-picker"><i class="bi bi-calendar3"></i><span>Last 30 Days</span><i class="bi bi-chevron-down"></i></div>
+          <button class="btn-primary-custom"><i class="bi bi-download"></i> Export</button>
+        </div>
+      </div>
+
+      <!-- KPI row -->
+      <div class="stats-grid" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon revenue"><i class="bi bi-eye-fill"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 18.3%</span></div><div class="stat-value">248,910</div><div class="stat-label">Page Views</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon orders"><i class="bi bi-people-fill"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 6.7%</span></div><div class="stat-value">48,220</div><div class="stat-label">Unique Visitors</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon customers"><i class="bi bi-clock-history"></i></div><span class="stat-trend down"><i class="bi bi-arrow-down-right"></i> 1.2%</span></div><div class="stat-value">3m 42s</div><div class="stat-label">Avg. Session</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon conversion"><i class="bi bi-arrow-left-right"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 3.1%</span></div><div class="stat-value">38.4%</div><div class="stat-label">Bounce Rate</div></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-row">
+        <div class="chart-card chart-large">
+          <div class="chart-card-header"><div><h3 class="chart-title">Visitor Trends</h3><p class="chart-subtitle">Daily visitors over the last 30 days</p></div></div>
+          <div class="chart-body"><canvas id="visitorChart"></canvas></div>
+        </div>
+        <div class="chart-card chart-small">
+          <div class="chart-card-header"><div><h3 class="chart-title">Device Breakdown</h3><p class="chart-subtitle">Sessions by device type</p></div></div>
+          <div class="chart-body doughnut-wrap"><canvas id="deviceChart"></canvas><div class="doughnut-center"><span class="doughnut-value">48.2k</span><span class="doughnut-label">Sessions</span></div></div>
+          <div class="traffic-legend" id="deviceLegend"></div>
+        </div>
+      </div>
+
+      <!-- Top Pages table -->
+      <div class="chart-card" style="margin-top:20px">
+        <div class="chart-card-header"><div><h3 class="chart-title">Top Pages</h3><p class="chart-subtitle">Most visited pages this month</p></div></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>Page</th><th>Views</th><th>Unique Visitors</th><th>Avg. Time</th><th>Bounce</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>/products/macbook-pro</td><td>18,420</td><td>12,100</td><td>4m 12s</td><td><span class="status-badge completed">28%</span></td></tr>
+              <tr><td>2</td><td>/homepage</td><td>15,830</td><td>10,940</td><td>1m 55s</td><td><span class="status-badge processing">52%</span></td></tr>
+              <tr><td>3</td><td>/products/iphone-16</td><td>12,200</td><td>8,760</td><td>3m 44s</td><td><span class="status-badge completed">31%</span></td></tr>
+              <tr><td>4</td><td>/checkout</td><td>9,450</td><td>7,100</td><td>5m 02s</td><td><span class="status-badge completed">12%</span></td></tr>
+              <tr><td>5</td><td>/about</td><td>4,210</td><td>3,890</td><td>2m 18s</td><td><span class="status-badge cancelled">68%</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: Transactions ─── -->
+    <div class="page-section" id="section-transactions" style="display:none">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Transactions</h1>
+          <p class="page-subtitle">Complete payment records and order history.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-primary-custom"><i class="bi bi-download"></i> Export CSV</button>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="table-controls">
+          <div class="table-search">
+            <i class="bi bi-search"></i>
+            <input type="text" id="txnSearch" placeholder="Search customer or product…" />
+          </div>
+          <select class="table-filter-select" id="txnFilter">
+            <option value="all">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="processing">Processing</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="txnTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-col="0">Customer <i class="bi bi-chevron-expand sort-icon"></i></th>
+                <th class="sortable" data-col="1">Product <i class="bi bi-chevron-expand sort-icon"></i></th>
+                <th class="sortable" data-col="2">Amount <i class="bi bi-chevron-expand sort-icon"></i></th>
+                <th>Status</th>
+                <th class="sortable" data-col="4">Date <i class="bi bi-chevron-expand sort-icon"></i></th>
+              </tr>
+            </thead>
+            <tbody id="txnTableBody">
+              <tr data-status="completed"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#6366f1">SR</div><div><span class="customer-name">Sarah Reynolds</span><span class="customer-email">sarah.r@mail.com</span></div></div></td><td>MacBook Pro 16"</td><td class="amount">$2,499.00</td><td><span class="status-badge completed">Completed</span></td><td class="date-cell">Aug 5, 2026</td></tr>
+              <tr data-status="processing"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#f59e0b">MC</div><div><span class="customer-name">Marcus Chen</span><span class="customer-email">m.chen@corp.io</span></div></div></td><td>Sony WH-1000XM5</td><td class="amount">$349.00</td><td><span class="status-badge processing">Processing</span></td><td class="date-cell">Aug 4, 2026</td></tr>
+              <tr data-status="completed"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#10b981">EP</div><div><span class="customer-name">Elena Popova</span><span class="customer-email">elena.p@studio.co</span></div></div></td><td>iPad Air M2</td><td class="amount">$799.00</td><td><span class="status-badge completed">Completed</span></td><td class="date-cell">Aug 4, 2026</td></tr>
+              <tr data-status="cancelled"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#ef4444">JW</div><div><span class="customer-name">James Whitfield</span><span class="customer-email">j.whitfield@biz.net</span></div></div></td><td>Logitech MX Master</td><td class="amount">$99.00</td><td><span class="status-badge cancelled">Cancelled</span></td><td class="date-cell">Aug 3, 2026</td></tr>
+              <tr data-status="completed"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#8b5cf6">AT</div><div><span class="customer-name">Ayumi Tanaka</span><span class="customer-email">ayumi@design.jp</span></div></div></td><td>Apple Watch Ultra 2</td><td class="amount">$799.00</td><td><span class="status-badge completed">Completed</span></td><td class="date-cell">Aug 3, 2026</td></tr>
+              <tr data-status="processing"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#06b6d4">DM</div><div><span class="customer-name">David Martinez</span><span class="customer-email">david.m@tech.co</span></div></div></td><td>Samsung Galaxy S24</td><td class="amount">$1,199.00</td><td><span class="status-badge processing">Processing</span></td><td class="date-cell">Aug 2, 2026</td></tr>
+              <tr data-status="completed"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#a855f7">LP</div><div><span class="customer-name">Liam Patel</span><span class="customer-email">l.patel@inbox.me</span></div></div></td><td>iPhone 16 Pro Max</td><td class="amount">$1,399.00</td><td><span class="status-badge completed">Completed</span></td><td class="date-cell">Aug 1, 2026</td></tr>
+              <tr data-status="cancelled"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#ef4444">NK</div><div><span class="customer-name">Nina Kim</span><span class="customer-email">nina.k@wave.co</span></div></div></td><td>Dell XPS 15</td><td class="amount">$1,799.00</td><td><span class="status-badge cancelled">Cancelled</span></td><td class="date-cell">Jul 31, 2026</td></tr>
+              <tr data-status="completed"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#10b981">GO</div><div><span class="customer-name">George Owens</span><span class="customer-email">g.owens@biz.net</span></div></div></td><td>AirPods Pro 3</td><td class="amount">$249.00</td><td><span class="status-badge completed">Completed</span></td><td class="date-cell">Jul 30, 2026</td></tr>
+              <tr data-status="processing"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#f59e0b">RM</div><div><span class="customer-name">Rachel Moore</span><span class="customer-email">r.moore@corp.io</span></div></div></td><td>Surface Pro 11</td><td class="amount">$1,299.00</td><td><span class="status-badge processing">Processing</span></td><td class="date-cell">Jul 29, 2026</td></tr>
+              <tr data-status="completed"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#6366f1">HS</div><div><span class="customer-name">Hana Sato</span><span class="customer-email">h.sato@tokyo.jp</span></div></div></td><td>iPad Pro M4</td><td class="amount">$999.00</td><td><span class="status-badge completed">Completed</span></td><td class="date-cell">Jul 28, 2026</td></tr>
+              <tr data-status="processing"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#06b6d4">TN</div><div><span class="customer-name">Tom Nguyen</span><span class="customer-email">t.nguyen@mail.vn</span></div></div></td><td>Pixel 9 Pro</td><td class="amount">$899.00</td><td><span class="status-badge processing">Processing</span></td><td class="date-cell">Jul 27, 2026</td></tr>
+            </tbody>
+          </table>
+          <div class="table-empty" id="txnTableEmpty" style="display:none">No matching records found.</div>
+        </div>
+        <div class="table-pagination">
+          <span class="table-info" id="txnTableInfo">Showing 1–5 of 12 entries</span>
+          <div class="pagination-btns">
+            <button class="pag-btn" id="txnPagPrev" disabled><i class="bi bi-chevron-left"></i></button>
+            <span class="pag-pages" id="txnPagPages"></span>
+            <button class="pag-btn" id="txnPagNext"><i class="bi bi-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: Customers ─── -->
+    <div class="page-section" id="section-customers" style="display:none">
+      <div class="page-header">
+        <div><h1 class="page-title">Customers</h1><p class="page-subtitle">Manage your customer base — 2,400 active users.</p></div>
+        <div class="header-actions"><button class="btn-primary-custom"><i class="bi bi-person-plus-fill"></i> Add Customer</button></div>
+      </div>
+      <!-- Customer stat cards -->
+      <div class="stats-grid" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon revenue"><i class="bi bi-people-fill"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 5.1%</span></div><div class="stat-value">12,648</div><div class="stat-label">Total Customers</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon customers"><i class="bi bi-person-check-fill"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 3.8%</span></div><div class="stat-value">9,210</div><div class="stat-label">Active This Month</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon orders"><i class="bi bi-person-plus-fill"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 12%</span></div><div class="stat-value">670</div><div class="stat-label">New This Month</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon conversion"><i class="bi bi-star-fill"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 2.1%</span></div><div class="stat-value">4.8</div><div class="stat-label">Avg. Rating</div></div>
+      </div>
+      <!-- Customers table -->
+      <div class="chart-card">
+        <div class="table-controls">
+          <div class="table-search"><i class="bi bi-search"></i><input type="text" id="custSearch" placeholder="Search by name or email…" /></div>
+          <select class="table-filter-select" id="custFilter"><option value="all">All Types</option><option value="vip">VIP</option><option value="regular">Regular</option><option value="new">New</option></select>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table" id="custTable">
+            <thead><tr><th class="sortable" data-col="0">Customer <i class="bi bi-chevron-expand sort-icon"></i></th><th>Email</th><th class="sortable" data-col="2">Orders <i class="bi bi-chevron-expand sort-icon"></i></th><th class="sortable" data-col="3">Spent <i class="bi bi-chevron-expand sort-icon"></i></th><th>Type</th><th>Joined</th></tr></thead>
+            <tbody id="custTableBody">
+              <tr data-status="vip"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#6366f1">SR</div><div><span class="customer-name">Sarah Reynolds</span></div></div></td><td class="customer-email">sarah.r@mail.com</td><td>24</td><td class="amount">$18,420</td><td><span class="status-badge completed">VIP</span></td><td class="date-cell">Jan 2024</td></tr>
+              <tr data-status="vip"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#8b5cf6">AT</div><div><span class="customer-name">Ayumi Tanaka</span></div></div></td><td class="customer-email">ayumi@design.jp</td><td>18</td><td class="amount">$14,200</td><td><span class="status-badge completed">VIP</span></td><td class="date-cell">Mar 2024</td></tr>
+              <tr data-status="regular"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#10b981">EP</div><div><span class="customer-name">Elena Popova</span></div></div></td><td class="customer-email">elena.p@studio.co</td><td>12</td><td class="amount">$8,760</td><td><span class="status-badge processing">Regular</span></td><td class="date-cell">Jun 2024</td></tr>
+              <tr data-status="regular"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#f59e0b">MC</div><div><span class="customer-name">Marcus Chen</span></div></div></td><td class="customer-email">m.chen@corp.io</td><td>9</td><td class="amount">$5,100</td><td><span class="status-badge processing">Regular</span></td><td class="date-cell">Jul 2024</td></tr>
+              <tr data-status="regular"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#06b6d4">DM</div><div><span class="customer-name">David Martinez</span></div></div></td><td class="customer-email">david.m@tech.co</td><td>7</td><td class="amount">$4,390</td><td><span class="status-badge processing">Regular</span></td><td class="date-cell">Aug 2024</td></tr>
+              <tr data-status="new"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#a855f7">LP</div><div><span class="customer-name">Liam Patel</span></div></div></td><td class="customer-email">l.patel@inbox.me</td><td>2</td><td class="amount">$1,399</td><td><span class="status-badge cancelled">New</span></td><td class="date-cell">Aug 2026</td></tr>
+              <tr data-status="new"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#ef4444">NK</div><div><span class="customer-name">Nina Kim</span></div></div></td><td class="customer-email">nina.k@wave.co</td><td>1</td><td class="amount">$249</td><td><span class="status-badge cancelled">New</span></td><td class="date-cell">Aug 2026</td></tr>
+              <tr data-status="vip"><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#6366f1">HS</div><div><span class="customer-name">Hana Sato</span></div></div></td><td class="customer-email">h.sato@tokyo.jp</td><td>15</td><td class="amount">$11,800</td><td><span class="status-badge completed">VIP</span></td><td class="date-cell">Feb 2024</td></tr>
+            </tbody>
+          </table>
+          <div class="table-empty" id="custTableEmpty" style="display:none">No customers found.</div>
+        </div>
+        <div class="table-pagination"><span class="table-info" id="custTableInfo"></span><div class="pagination-btns"><button class="pag-btn" id="custPagPrev" disabled><i class="bi bi-chevron-left"></i></button><span class="pag-pages" id="custPagPages"></span><button class="pag-btn" id="custPagNext"><i class="bi bi-chevron-right"></i></button></div></div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: Products ─── -->
+    <div class="page-section" id="section-products" style="display:none">
+      <div class="page-header">
+        <div><h1 class="page-title">Products</h1><p class="page-subtitle">Manage your product catalog and inventory.</p></div>
+        <div class="header-actions"><button class="btn-primary-custom"><i class="bi bi-plus-lg"></i> Add Product</button></div>
+      </div>
+      <!-- Product cards grid -->
+      <div class="product-grid">
+        <div class="product-card"><div class="product-card-badge" style="background:#6366f1">Best Seller</div><div class="product-card-icon" style="background:rgba(99,102,241,0.12);color:#6366f1"><i class="bi bi-laptop"></i></div><h4 class="product-card-name">MacBook Pro 16"</h4><p class="product-card-cat">Laptops</p><div class="product-card-price">$2,499.00</div><div class="product-card-stock"><span class="stock-bar"><span style="width:72%;background:#6366f1"></span></span><span class="stock-label">72 in stock</span></div><div class="product-card-actions"><button class="pcard-btn edit"><i class="bi bi-pencil-fill"></i> Edit</button><button class="pcard-btn view"><i class="bi bi-eye-fill"></i> View</button></div></div>
+        <div class="product-card"><div class="product-card-badge" style="background:#8b5cf6">Popular</div><div class="product-card-icon" style="background:rgba(139,92,246,0.12);color:#8b5cf6"><i class="bi bi-phone-fill"></i></div><h4 class="product-card-name">iPhone 16 Pro</h4><p class="product-card-cat">Smartphones</p><div class="product-card-price">$1,199.00</div><div class="product-card-stock"><span class="stock-bar"><span style="width:45%;background:#8b5cf6"></span></span><span class="stock-label">45 in stock</span></div><div class="product-card-actions"><button class="pcard-btn edit"><i class="bi bi-pencil-fill"></i> Edit</button><button class="pcard-btn view"><i class="bi bi-eye-fill"></i> View</button></div></div>
+        <div class="product-card"><div class="product-card-badge" style="background:#10b981">In Stock</div><div class="product-card-icon" style="background:rgba(16,185,129,0.12);color:#10b981"><i class="bi bi-tablet-fill"></i></div><h4 class="product-card-name">iPad Air M2</h4><p class="product-card-cat">Tablets</p><div class="product-card-price">$799.00</div><div class="product-card-stock"><span class="stock-bar"><span style="width:88%;background:#10b981"></span></span><span class="stock-label">88 in stock</span></div><div class="product-card-actions"><button class="pcard-btn edit"><i class="bi bi-pencil-fill"></i> Edit</button><button class="pcard-btn view"><i class="bi bi-eye-fill"></i> View</button></div></div>
+        <div class="product-card"><div class="product-card-badge" style="background:#f59e0b">Low Stock</div><div class="product-card-icon" style="background:rgba(245,158,11,0.12);color:#f59e0b"><i class="bi bi-headphones"></i></div><h4 class="product-card-name">Sony WH-1000XM5</h4><p class="product-card-cat">Audio</p><div class="product-card-price">$349.00</div><div class="product-card-stock"><span class="stock-bar"><span style="width:8%;background:#f59e0b"></span></span><span class="stock-label">3 in stock</span></div><div class="product-card-actions"><button class="pcard-btn edit"><i class="bi bi-pencil-fill"></i> Edit</button><button class="pcard-btn view"><i class="bi bi-eye-fill"></i> View</button></div></div>
+        <div class="product-card"><div class="product-card-badge" style="background:#06b6d4">New</div><div class="product-card-icon" style="background:rgba(6,182,212,0.12);color:#06b6d4"><i class="bi bi-smartwatch"></i></div><h4 class="product-card-name">Apple Watch Ultra 2</h4><p class="product-card-cat">Wearables</p><div class="product-card-price">$799.00</div><div class="product-card-stock"><span class="stock-bar"><span style="width:62%;background:#06b6d4"></span></span><span class="stock-label">62 in stock</span></div><div class="product-card-actions"><button class="pcard-btn edit"><i class="bi bi-pencil-fill"></i> Edit</button><button class="pcard-btn view"><i class="bi bi-eye-fill"></i> View</button></div></div>
+        <div class="product-card"><div class="product-card-badge" style="background:#ef4444">Out of Stock</div><div class="product-card-icon" style="background:rgba(239,68,68,0.12);color:#ef4444"><i class="bi bi-mouse2-fill"></i></div><h4 class="product-card-name">Logitech MX Master</h4><p class="product-card-cat">Accessories</p><div class="product-card-price">$99.00</div><div class="product-card-stock"><span class="stock-bar"><span style="width:0%;background:#ef4444"></span></span><span class="stock-label">0 in stock</span></div><div class="product-card-actions"><button class="pcard-btn edit"><i class="bi bi-pencil-fill"></i> Edit</button><button class="pcard-btn view"><i class="bi bi-eye-fill"></i> View</button></div></div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: Invoices ─── -->
+    <div class="page-section" id="section-invoices" style="display:none">
+      <div class="page-header">
+        <div><h1 class="page-title">Invoices</h1><p class="page-subtitle">Track and manage all invoices.</p></div>
+        <div class="header-actions"><button class="btn-primary-custom"><i class="bi bi-plus-lg"></i> New Invoice</button><button class="btn-primary-custom" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-primary)"><i class="bi bi-download"></i> Export</button></div>
+      </div>
+      <!-- Invoice summary cards -->
+      <div class="stats-grid" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon revenue"><i class="bi bi-receipt"></i></div></div><div class="stat-value">$124,800</div><div class="stat-label">Total Invoiced</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon customers"><i class="bi bi-check2-circle"></i></div></div><div class="stat-value">$98,200</div><div class="stat-label">Paid</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon orders"><i class="bi bi-hourglass-split"></i></div></div><div class="stat-value">$18,400</div><div class="stat-label">Pending</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon conversion"><i class="bi bi-exclamation-circle-fill"></i></div></div><div class="stat-value">$8,200</div><div class="stat-label">Overdue</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="table-controls"><div class="table-search"><i class="bi bi-search"></i><input type="text" placeholder="Search invoice…" /></div><select class="table-filter-select"><option>All Status</option><option>Paid</option><option>Pending</option><option>Overdue</option></select></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Invoice #</th><th>Client</th><th>Amount</th><th>Status</th><th>Issued</th><th>Due</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><strong>#INV-2081</strong></td><td>Sarah Reynolds</td><td class="amount">$2,499.00</td><td><span class="status-badge completed">Paid</span></td><td class="date-cell">Aug 1</td><td class="date-cell">Aug 15</td><td><button class="pcard-btn view"><i class="bi bi-download"></i></button></td></tr>
+              <tr><td><strong>#INV-2080</strong></td><td>Marcus Chen</td><td class="amount">$349.00</td><td><span class="status-badge processing">Pending</span></td><td class="date-cell">Jul 28</td><td class="date-cell">Aug 12</td><td><button class="pcard-btn view"><i class="bi bi-download"></i></button></td></tr>
+              <tr><td><strong>#INV-2079</strong></td><td>Ayumi Tanaka</td><td class="amount">$799.00</td><td><span class="status-badge completed">Paid</span></td><td class="date-cell">Jul 25</td><td class="date-cell">Aug 8</td><td><button class="pcard-btn view"><i class="bi bi-download"></i></button></td></tr>
+              <tr><td><strong>#INV-2078</strong></td><td>Nina Kim</td><td class="amount">$1,799.00</td><td><span class="status-badge cancelled">Overdue</span></td><td class="date-cell">Jul 10</td><td class="date-cell">Jul 25</td><td><button class="pcard-btn edit"><i class="bi bi-send-fill"></i></button></td></tr>
+              <tr><td><strong>#INV-2077</strong></td><td>Liam Patel</td><td class="amount">$1,399.00</td><td><span class="status-badge completed">Paid</span></td><td class="date-cell">Jul 5</td><td class="date-cell">Jul 20</td><td><button class="pcard-btn view"><i class="bi bi-download"></i></button></td></tr>
+              <tr><td><strong>#INV-2076</strong></td><td>George Owens</td><td class="amount">$8,200.00</td><td><span class="status-badge cancelled">Overdue</span></td><td class="date-cell">Jun 20</td><td class="date-cell">Jul 5</td><td><button class="pcard-btn edit"><i class="bi bi-send-fill"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: Shipping ─── -->
+    <div class="page-section" id="section-shipping" style="display:none">
+      <div class="page-header">
+        <div><h1 class="page-title">Shipping</h1><p class="page-subtitle">Track orders in transit and delivery status.</p></div>
+        <div class="header-actions"><button class="btn-primary-custom"><i class="bi bi-plus-lg"></i> New Shipment</button></div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon revenue"><i class="bi bi-truck"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 8.4%</span></div><div class="stat-value">142</div><div class="stat-label">In Transit</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon customers"><i class="bi bi-check-circle-fill"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 3.1%</span></div><div class="stat-value">3,698</div><div class="stat-label">Delivered</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon orders"><i class="bi bi-clock-fill"></i></div><span class="stat-trend down"><i class="bi bi-arrow-down-right"></i> 1.2%</span></div><div class="stat-value">28</div><div class="stat-label">Pending Pickup</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon conversion"><i class="bi bi-x-circle-fill"></i></div><span class="stat-trend down"><i class="bi bi-arrow-down-right"></i> 2.0%</span></div><div class="stat-value">7</div><div class="stat-label">Failed Delivery</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div><h3 class="chart-title">Active Shipments</h3><p class="chart-subtitle">Real-time tracking of orders in transit</p></div>
+          <div class="table-controls" style="margin:0; padding:0"><div class="table-search"><i class="bi bi-search"></i><input type="text" placeholder="Search shipment…"/></div></div>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Tracking #</th><th>Customer</th><th>Carrier</th><th>Destination</th><th>Status</th><th>Est. Delivery</th></tr></thead>
+            <tbody>
+              <tr><td><strong>FX-7829341</strong></td><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#6366f1">SR</div><span class="customer-name">Sarah Reynolds</span></div></td><td><span style="color:#6366f1;font-weight:600"><i class="bi bi-truck"></i> FedEx</span></td><td>New York, USA</td><td><span class="status-badge processing">In Transit</span></td><td class="date-cell">Aug 7, 2026</td></tr>
+              <tr><td><strong>UPS-4419822</strong></td><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#8b5cf6">AT</div><span class="customer-name">Ayumi Tanaka</span></div></td><td><span style="color:#f59e0b;font-weight:600"><i class="bi bi-truck"></i> UPS</span></td><td>Tokyo, Japan</td><td><span class="status-badge processing">In Transit</span></td><td class="date-cell">Aug 9, 2026</td></tr>
+              <tr><td><strong>DHL-9921034</strong></td><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#10b981">EP</div><span class="customer-name">Elena Popova</span></div></td><td><span style="color:#ef4444;font-weight:600"><i class="bi bi-truck"></i> DHL</span></td><td>Berlin, Germany</td><td><span class="status-badge completed">Delivered</span></td><td class="date-cell">Aug 5, 2026</td></tr>
+              <tr><td><strong>FX-7812991</strong></td><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#f59e0b">MC</div><span class="customer-name">Marcus Chen</span></div></td><td><span style="color:#6366f1;font-weight:600"><i class="bi bi-truck"></i> FedEx</span></td><td>Singapore</td><td><span class="status-badge" style="background:rgba(245,158,11,0.15);color:#f59e0b">Pending</span></td><td class="date-cell">Aug 8, 2026</td></tr>
+              <tr><td><strong>UPS-4409021</strong></td><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#06b6d4">DM</div><span class="customer-name">David Martinez</span></div></td><td><span style="color:#f59e0b;font-weight:600"><i class="bi bi-truck"></i> UPS</span></td><td>Mexico City, MX</td><td><span class="status-badge processing">In Transit</span></td><td class="date-cell">Aug 10, 2026</td></tr>
+              <tr><td><strong>DHL-9900112</strong></td><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#a855f7">LP</div><span class="customer-name">Liam Patel</span></div></td><td><span style="color:#ef4444;font-weight:600"><i class="bi bi-truck"></i> DHL</span></td><td>Mumbai, India</td><td><span class="status-badge cancelled">Failed</span></td><td class="date-cell">Aug 3, 2026</td></tr>
+              <tr><td><strong>FX-7801234</strong></td><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#6366f1">HS</div><span class="customer-name">Hana Sato</span></div></td><td><span style="color:#6366f1;font-weight:600"><i class="bi bi-truck"></i> FedEx</span></td><td>Osaka, Japan</td><td><span class="status-badge completed">Delivered</span></td><td class="date-cell">Aug 2, 2026</td></tr>
+              <tr><td><strong>UPS-4418800</strong></td><td><div class="customer-cell"><div class="customer-avatar" style="--bg:#10b981">GO</div><span class="customer-name">George Owens</span></div></td><td><span style="color:#f59e0b;font-weight:600"><i class="bi bi-truck"></i> UPS</span></td><td>London, UK</td><td><span class="status-badge processing">In Transit</span></td><td class="date-cell">Aug 11, 2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: Campaigns ─── -->
+    <div class="page-section" id="section-campaigns" style="display:none">
+      <div class="page-header">
+        <div><h1 class="page-title">Campaigns</h1><p class="page-subtitle">Marketing and promotional campaigns.</p></div>
+        <div class="header-actions"><button class="btn-primary-custom"><i class="bi bi-plus-lg"></i> New Campaign</button></div>
+      </div>
+      <div class="stats-grid" style="margin-bottom:20px">
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon revenue"><i class="bi bi-envelope-fill"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 4.2%</span></div><div class="stat-value">42.8%</div><div class="stat-label">Email Open Rate</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon orders"><i class="bi bi-cursor-fill"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 2.1%</span></div><div class="stat-value">8.4%</div><div class="stat-label">Click-Through Rate</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon customers"><i class="bi bi-graph-up"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 11%</span></div><div class="stat-value">3,240</div><div class="stat-label">Conversions</div></div>
+        <div class="stat-card"><div class="stat-card-header"><div class="stat-icon conversion"><i class="bi bi-currency-dollar"></i></div><span class="stat-trend up"><i class="bi bi-arrow-up-right"></i> 18%</span></div><div class="stat-value">$24.80</div><div class="stat-label">Revenue / Email</div></div>
+      </div>
+      <!-- Campaign cards -->
+      <div class="campaign-grid">
+        <div class="campaign-card"><div class="campaign-card-header"><div class="campaign-type email"><i class="bi bi-envelope-fill"></i> Email</div><span class="status-badge completed">Active</span></div><h4>Summer Sale 2026</h4><p>Promotional email blast for all subscribers with 20% off electronics.</p><div class="campaign-stats"><span><i class="bi bi-send-fill"></i> 12,400 sent</span><span><i class="bi bi-eye-fill"></i> 5,307 opens</span><span><i class="bi bi-cursor-fill"></i> 1,041 clicks</span></div><div class="goal-bar" style="margin-top:12px"><div class="goal-fill" style="--width:42%;--color:#6366f1" data-animate></div></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span style="font-size:0.78rem;color:var(--text-muted)">42% open rate</span><button class="pcard-btn view">View Report</button></div></div>
+        <div class="campaign-card"><div class="campaign-card-header"><div class="campaign-type sms"><i class="bi bi-chat-text-fill"></i> SMS</div><span class="status-badge completed">Active</span></div><h4>Back to School Push</h4><p>SMS campaign targeting students and educators with exclusive bundles.</p><div class="campaign-stats"><span><i class="bi bi-send-fill"></i> 8,200 sent</span><span><i class="bi bi-eye-fill"></i> 7,134 reads</span><span><i class="bi bi-cursor-fill"></i> 920 clicks</span></div><div class="goal-bar" style="margin-top:12px"><div class="goal-fill" style="--width:87%;--color:#10b981" data-animate></div></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span style="font-size:0.78rem;color:var(--text-muted)">87% read rate</span><button class="pcard-btn view">View Report</button></div></div>
+        <div class="campaign-card"><div class="campaign-card-header"><div class="campaign-type ads"><i class="bi bi-display-fill"></i> Ads</div><span class="status-badge processing">Scheduled</span></div><h4>Holiday Preview</h4><p>Display ad campaign targeting holiday shoppers — launches Nov 1.</p><div class="campaign-stats"><span><i class="bi bi-calendar3"></i> Starts Nov 1</span><span><i class="bi bi-people-fill"></i> 50k audience</span><span><i class="bi bi-currency-dollar"></i> $4,000 budget</span></div><div class="goal-bar" style="margin-top:12px"><div class="goal-fill" style="--width:0%;--color:#f59e0b" data-animate></div></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span style="font-size:0.78rem;color:var(--text-muted)">Not started</span><button class="pcard-btn edit">Edit</button></div></div>
+        <div class="campaign-card"><div class="campaign-card-header"><div class="campaign-type email"><i class="bi bi-envelope-fill"></i> Email</div><span class="status-badge cancelled">Ended</span></div><h4>Flash Sale — July</h4><p>48-hour flash sale campaign. Resulted in 18% sales spike.</p><div class="campaign-stats"><span><i class="bi bi-send-fill"></i> 20,100 sent</span><span><i class="bi bi-eye-fill"></i> 9,240 opens</span><span><i class="bi bi-graph-up"></i> +18% sales</span></div><div class="goal-bar" style="margin-top:12px"><div class="goal-fill" style="--width:46%;--color:#8b5cf6" data-animate></div></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span style="font-size:0.78rem;color:var(--text-muted)">46% open rate</span><button class="pcard-btn view">View Report</button></div></div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: Messages ─── -->
+    <div class="page-section" id="section-messages" style="display:none">
+      <div class="page-header">
+        <div><h1 class="page-title">Messages</h1><p class="page-subtitle">You have 3 unread messages.</p></div>
+        <div class="header-actions"><button class="btn-primary-custom"><i class="bi bi-pencil-fill"></i> Compose</button></div>
+      </div>
+      <div class="messages-layout">
+        <!-- Message list -->
+        <div class="chart-card msg-list-panel">
+          <div class="table-controls" style="padding-bottom:12px"><div class="table-search" style="flex:1"><i class="bi bi-search"></i><input type="text" placeholder="Search messages…" /></div></div>
+          <div class="msg-item unread" onclick="showMessage(0)">
+            <div class="customer-avatar" style="--bg:#6366f1;width:40px;height:40px;flex-shrink:0">SR</div>
+            <div class="msg-item-body"><div class="msg-item-top"><span class="msg-sender">Sarah Reynolds</span><span class="msg-time">2m ago</span></div><p class="msg-preview">Hi, I wanted to ask about my recent order #ORD-8841...</p></div>
+            <span class="notif-unread-dot" style="margin-top:10px"></span>
+          </div>
+          <div class="msg-item unread" onclick="showMessage(1)">
+            <div class="customer-avatar" style="--bg:#10b981;width:40px;height:40px;flex-shrink:0">EP</div>
+            <div class="msg-item-body"><div class="msg-item-top"><span class="msg-sender">Elena Popova</span><span class="msg-time">1h ago</span></div><p class="msg-preview">The iPad Air M2 arrived in perfect condition! Thank you...</p></div>
+            <span class="notif-unread-dot" style="margin-top:10px"></span>
+          </div>
+          <div class="msg-item unread" onclick="showMessage(2)">
+            <div class="customer-avatar" style="--bg:#f59e0b;width:40px;height:40px;flex-shrink:0">MC</div>
+            <div class="msg-item-body"><div class="msg-item-top"><span class="msg-sender">Marcus Chen</span><span class="msg-time">3h ago</span></div><p class="msg-preview">When will my Sony headphones be dispatched?</p></div>
+            <span class="notif-unread-dot" style="margin-top:10px"></span>
+          </div>
+          <div class="msg-item" onclick="showMessage(3)">
+            <div class="customer-avatar" style="--bg:#8b5cf6;width:40px;height:40px;flex-shrink:0">AT</div>
+            <div class="msg-item-body"><div class="msg-item-top"><span class="msg-sender">Ayumi Tanaka</span><span class="msg-time">Yesterday</span></div><p class="msg-preview">Could you help me with the return policy?</p></div>
+          </div>
+          <div class="msg-item" onclick="showMessage(4)">
+            <div class="customer-avatar" style="--bg:#06b6d4;width:40px;height:40px;flex-shrink:0">DM</div>
+            <div class="msg-item-body"><div class="msg-item-top"><span class="msg-sender">David Martinez</span><span class="msg-time">2 days ago</span></div><p class="msg-preview">Great service! Will definitely order again.</p></div>
+          </div>
+        </div>
+        <!-- Message thread -->
+        <div class="chart-card msg-thread-panel" id="msgThread">
+          <div class="msg-thread-header"><div class="customer-cell"><div class="customer-avatar" style="--bg:#6366f1">SR</div><div><span class="customer-name" id="msgThreadName">Sarah Reynolds</span><span class="customer-email">sarah.r@mail.com</span></div></div></div>
+          <div class="msg-thread-body" id="msgThreadBody">
+            <div class="msg-bubble incoming"><p>Hi, I wanted to ask about my recent order #ORD-8841. It says processing but I placed it 3 days ago.</p><span class="msg-ts">Aug 5 · 10:14 AM</span></div>
+            <div class="msg-bubble outgoing"><p>Hi Sarah! Thanks for reaching out. Your order is currently being prepared for dispatch. You'll receive a tracking number within 24 hours.</p><span class="msg-ts">Aug 5 · 10:32 AM</span></div>
+            <div class="msg-bubble incoming"><p>Thank you! Could you also confirm the delivery address?</p><span class="msg-ts">Aug 5 · 10:45 AM</span></div>
+          </div>
+          <div class="msg-compose"><input type="text" id="msgReplyInput" placeholder="Type a reply…" /><button class="btn-primary-custom" style="border-radius:10px;padding:8px 18px" onclick="sendReply()"><i class="bi bi-send-fill"></i></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SECTION: Settings ─── -->
+    <div class="page-section" id="section-settings" style="display:none">
+      <div class="page-header"><div><h1 class="page-title">Settings</h1><p class="page-subtitle">Manage your account, security, and preferences.</p></div><div class="header-actions"><button class="btn-primary-custom" onclick="saveSettings()"><i class="bi bi-floppy-fill"></i> Save Changes</button></div></div>
+      <div class="settings-layout">
+        <!-- Profile -->
+        <div class="chart-card settings-card">
+          <h3 class="settings-section-title"><i class="bi bi-person-fill"></i> Profile</h3>
+          <div class="settings-avatar-row"><div class="settings-avatar">AK</div><div><p style="font-weight:600;color:var(--text-primary)">Alex Kingston</p><p style="font-size:0.82rem;color:var(--text-muted)">admin@nexus.io</p><button class="pcard-btn edit" style="margin-top:8px"><i class="bi bi-camera-fill"></i> Change Photo</button></div></div>
+          <div class="settings-form">
+            <div class="settings-row"><label>First Name</label><input type="text" value="Alex" class="settings-input" /></div>
+            <div class="settings-row"><label>Last Name</label><input type="text" value="Kingston" class="settings-input" /></div>
+            <div class="settings-row"><label>Email</label><input type="email" value="admin@nexus.io" class="settings-input" /></div>
+            <div class="settings-row"><label>Role</label><input type="text" value="Administrator" class="settings-input" readonly /></div>
+            <div class="settings-row"><label>Phone</label><input type="text" value="+1 (555) 820-4412" class="settings-input" /></div>
+            <div class="settings-row"><label>Timezone</label><select class="settings-input"><option>UTC+5:30 — India (IST)</option><option>UTC+0 — London (GMT)</option><option>UTC-5 — New York (EST)</option><option>UTC+9 — Tokyo (JST)</option></select></div>
+          </div>
+        </div>
+        <!-- Notifications -->
+        <div class="chart-card settings-card">
+          <h3 class="settings-section-title"><i class="bi bi-bell-fill"></i> Notifications</h3>
+          <div class="settings-toggle-list">
+            <div class="settings-toggle-row"><div><p class="stgl-label">New Orders</p><p class="stgl-desc">Get notified when a new order is placed</p></div><label class="toggle-switch"><input type="checkbox" checked id="nt1"><span class="toggle-knob"></span></label></div>
+            <div class="settings-toggle-row"><div><p class="stgl-label">Low Stock Alerts</p><p class="stgl-desc">Alert when product stock drops below 5</p></div><label class="toggle-switch"><input type="checkbox" checked id="nt2"><span class="toggle-knob"></span></label></div>
+            <div class="settings-toggle-row"><div><p class="stgl-label">Customer Messages</p><p class="stgl-desc">Receive message notifications in real-time</p></div><label class="toggle-switch"><input type="checkbox" checked id="nt3"><span class="toggle-knob"></span></label></div>
+            <div class="settings-toggle-row"><div><p class="stgl-label">Weekly Reports</p><p class="stgl-desc">Receive weekly analytics summary via email</p></div><label class="toggle-switch"><input type="checkbox" id="nt4"><span class="toggle-knob"></span></label></div>
+            <div class="settings-toggle-row"><div><p class="stgl-label">Security Alerts</p><p class="stgl-desc">Notify on new login from unknown device</p></div><label class="toggle-switch"><input type="checkbox" checked id="nt5"><span class="toggle-knob"></span></label></div>
+          </div>
+        </div>
+        <!-- Security -->
+        <div class="chart-card settings-card">
+          <h3 class="settings-section-title"><i class="bi bi-shield-lock-fill"></i> Security</h3>
+          <div class="settings-form">
+            <div class="settings-row"><label>Current Password</label><input type="password" placeholder="••••••••" class="settings-input" /></div>
+            <div class="settings-row"><label>New Password</label><input type="password" placeholder="••••••••" class="settings-input" /></div>
+            <div class="settings-row"><label>Confirm Password</label><input type="password" placeholder="••••••••" class="settings-input" /></div>
+          </div>
+          <div class="settings-toggle-list" style="margin-top:16px">
+            <div class="settings-toggle-row"><div><p class="stgl-label">Two-Factor Authentication</p><p class="stgl-desc">Add extra security with 2FA via authenticator app</p></div><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-knob"></span></label></div>
+          </div>
+          <button class="btn-primary-custom" style="margin-top:16px;background:var(--accent-danger)" onclick="alert('Password updated!')"><i class="bi bi-key-fill"></i> Update Password</button>
+        </div>
+        <!-- Appearance -->
+        <div class="chart-card settings-card">
+          <h3 class="settings-section-title"><i class="bi bi-palette-fill"></i> Appearance</h3>
+          <div class="settings-toggle-list">
+            <div class="settings-toggle-row"><div><p class="stgl-label">Dark Mode</p><p class="stgl-desc">Use dark background across the dashboard</p></div><label class="toggle-switch"><input type="checkbox" id="darkModeToggle" checked><span class="toggle-knob"></span></label></div>
+            <div class="settings-toggle-row"><div><p class="stgl-label">Compact Sidebar</p><p class="stgl-desc">Reduce sidebar item padding for more content</p></div><label class="toggle-switch"><input type="checkbox"><span class="toggle-knob"></span></label></div>
+            <div class="settings-toggle-row"><div><p class="stgl-label">Animations</p><p class="stgl-desc">Enable page transition and card animations</p></div><label class="toggle-switch"><input type="checkbox" checked><span class="toggle-knob"></span></label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
